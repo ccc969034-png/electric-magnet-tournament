@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>電與磁挑戰賽免登入版</title>
+<style>
+:root{
+  --bg:#eef4ff; --bg2:#dbeafe; --card:#ffffff; --ink:#14213d; --muted:#5b6b8c;
+  --line:#c7d6f5; --blue:#2563eb; --blue-d:#1d4ed8; --yellow:#facc15; --yellow-ink:#713f12;
+  --red:#dc2626; --green:#16a34a; --orange:#ea580c; --soft:#eff6ff; --shadow:0 10px 30px rgba(37,99,235,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0a1128; --bg2:#12204a; --card:#16224d; --ink:#f1f5ff; --muted:#a9bce0;
+    --line:#2c3f7d; --blue:#3b82f6; --blue-d:#2563eb; --soft:#1b2c5e; --shadow:0 10px 30px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  background:linear-gradient(160deg,var(--bg),var(--bg2));color:var(--ink);min-height:100vh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input{font:inherit}
+button{cursor:pointer;min-height:44px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 48px}
+.topbar{display:flex;align-items:center;gap:10px;padding:6px 2px 14px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:20px;letter-spacing:.02em}
+.brand .bolt{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--yellow);color:#713f12;margin-right:8px;vertical-align:-9px}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-size:13px;font-weight:700;color:var(--muted)}
+.pill .dot{width:9px;height:9px;border-radius:50%;background:#94a3b8}
+.pill.ok .dot{background:var(--green)} .pill.bad .dot{background:var(--red)}
+.iconbtn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+h1{font-size:clamp(28px,5vw,44px);margin:10px 0 6px;line-height:1.15}
+.lead{color:var(--muted);font-size:17px;margin:0 0 22px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 8px;font-size:24px}
+.card p{color:var(--muted);line-height:1.65;margin:0 0 16px}
+.bigbtn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:19px;font-weight:900;background:var(--blue);color:#fff}
+.bigbtn:hover{background:var(--blue-d)}
+.bigbtn.yellow{background:var(--yellow);color:var(--yellow-ink)}
+.bigbtn.green{background:var(--green);color:#fff}
+.ghostbtn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 16px;font-weight:800}
+label{display:block;font-weight:800;margin:14px 0 6px}
+input[type=text],input[type=number]{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;min-height:50px}
+input:focus{outline:3px solid rgba(59,130,246,.35);border-color:var(--blue)}
+.codeinput{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-weight:900;font-size:24px!important}
+.banner{display:none;border-radius:14px;padding:14px 16px;font-weight:800;line-height:1.6;margin:0 0 16px}
+.banner.show{display:block}
+.banner.err{background:#fee2e2;color:#7f1d1d;border:1.5px solid #fca5a5}
+.banner.info{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+@media(prefers-color-scheme:dark){.banner.err{background:#450a0a;color:#fecaca;border-color:#7f1d1d}}
+.hidden{display:none!important}
+/* host lobby */
+.lobby{display:grid;grid-template-columns:380px 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.lobby{grid-template-columns:1fr}}
+.qrbox{background:#fff;border-radius:16px;padding:16px;display:grid;place-items:center;min-height:280px}
+.qrbox img,.qrbox canvas{max-width:100%;height:auto}
+.roomcode{font-size:52px;font-weight:900;letter-spacing:.22em;text-align:center;margin:8px 0 2px;color:var(--blue)}
+@media(prefers-color-scheme:dark){.roomcode{color:#93c5fd}}
+.center{text-align:center}.muted{color:var(--muted)}
+.players{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;min-height:52px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:var(--soft);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:800;font-size:16px}
+.chip .seat{background:var(--blue);color:#fff;border-radius:999px;padding:1px 9px;font-size:13px}
+.chip.off{opacity:.45}.chip.bot{background:#fef9c3;color:#713f12;border-color:#fde047}
+@media(prefers-color-scheme:dark){.chip.bot{background:#422006;color:#fde68a}}
+.rowbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.rowbtns .bigbtn{width:auto;flex:1;min-width:180px}
+/* match board */
+.matches{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px}
+@media(max-width:420px){.matches{grid-template-columns:1fr}}
+.matchcard{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.matchcard.done{border-color:var(--green)}
+.vs{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;font-size:18px}
+.vs .score{font-size:30px;color:var(--blue)}
+@media(prefers-color-scheme:dark){.vs .score{color:#93c5fd}}
+.vs .mid{color:var(--muted);font-size:13px;text-align:center}
+.progress{height:10px;background:var(--soft);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:12px 0 8px}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--yellow));transition:width .4s}
+.champion{text-align:center;padding:34px 20px}
+.champion .trophy{font-size:76px;line-height:1}
+.champion h2{font-size:clamp(30px,6vw,48px);margin:10px 0 4px}
+/* student */
+.stu{max-width:780px;margin:0 auto}
+.scorebar{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:14px}
+.pbox{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;text-align:center}
+.pbox.me{border-color:var(--blue);box-shadow:var(--shadow)}
+.pbox .nm{font-weight:900;font-size:17px;word-break:break-all}
+.pbox .sc{font-size:34px;font-weight:900;color:var(--blue)}
+@media(prefers-color-scheme:dark){.pbox .sc{color:#93c5fd}}
+.pbox .st{font-size:13px;color:var(--muted);font-weight:700;min-height:18px}
+.qmeta{display:flex;justify-content:space-between;font-weight:800;color:var(--muted);margin:4px 2px 8px;flex-wrap:wrap;gap:6px}
+.timerbar{height:14px;background:var(--soft);border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.timerbar>i{display:block;height:100%;background:var(--green);width:100%}
+.timerbar>i.low{background:var(--red)}
+.prompt{font-size:clamp(24px,4.6vw,34px);font-weight:900;line-height:1.35;margin:18px 0 14px;text-align:center}
+.diagram{display:flex;justify-content:center;margin:6px 0 4px}
+.diagram svg{max-width:min(520px,100%);height:auto;background:#fff;border:1.5px solid var(--line);border-radius:16px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@media(max-width:560px){.options{grid-template-columns:1fr}}
+.opt{border:2.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:18px 14px;font-size:20px;font-weight:900;min-height:72px;text-align:center}
+.opt:active{transform:scale(.98)}
+.opt.correct{background:#dcfce7;border-color:var(--green);color:#14532d}
+.opt.wrong{background:#fee2e2;border-color:var(--red);color:#7f1d1d}
+.opt.picked{border-color:var(--blue);background:var(--soft)}
+.feedback{margin-top:16px;border-radius:14px;padding:14px 16px;font-weight:800;line-height:1.65;display:none}
+.feedback.show{display:block}
+.feedback.good{background:#dcfce7;color:#14532d;border:1.5px solid #86efac}
+.feedback.bad{background:#fee2e2;color:#7f1d1d;border:1.5px solid #fca5a5}
+.feedback.info{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+@media(prefers-color-scheme:dark){
+ .feedback.good{background:#052e16;color:#bbf7d0}.feedback.bad{background:#450a0a;color:#fecaca}
+ .opt.correct{background:#052e16;color:#bbf7d0}.opt.wrong{background:#450a0a;color:#fecaca}}
+.waiting{text-align:center;padding:36px 18px}
+.waiting .big{font-size:64px;line-height:1.1}
+.waiting h2{font-size:28px;margin:12px 0 6px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+@media(max-width:760px){.rules{grid-template-columns:1fr}}
+.rule{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;line-height:1.65}
+.rule b{display:block;font-size:17px;margin-bottom:4px}
+.rule span{color:var(--muted)}
+.foot{color:var(--muted);text-align:center;margin-top:26px;font-size:14px;line-height:1.7}
+.kbd{font-weight:900;color:var(--blue)}
+@media(prefers-color-scheme:dark){.kbd{color:#93c5fd}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand"><span class="bolt">⚡</span>電與磁挑戰賽</div>
+    <div class="spacer"></div>
+    <span class="pill" id="netPill"><span class="dot"></span><span id="netText">尚未連線</span></span>
+    <button class="iconbtn" id="soundBtn" type="button">🔊 音效開</button>
+  </div>
+
+  <div class="banner err" id="cdnBanner"></div>
+
+  <!-- 首頁 -->
+  <section id="homeView">
+    <h1>掃 QR code，馬上開戰！</h1>
+    <p class="lead">老師開房間投影大屏，學生用平板掃碼加入，自動一打一淘汰賽。不用登入任何帳號。</p>
+    <div class="grid2">
+      <div class="card">
+        <h2>🧑‍🏫 我是老師</h2>
+        <p>建立房間後，大屏會顯示 QR code 和房間代碼。學生到齊按「開始比賽」，系統自動配對、計分、晉級。</p>
+        <button class="bigbtn yellow" id="createBtn" type="button">建立房間</button>
+      </div>
+      <div class="card">
+        <h2>🙋 我是學生</h2>
+        <p>掃老師大屏上的 QR code，或在這裡輸入房間代碼，再填座號和暱稱就能進等待室。</p>
+        <label for="joinCode">房間代碼</label>
+        <input class="codeinput" id="joinCode" type="text" maxlength="6" autocomplete="off" placeholder="ABC123">
+        <label for="joinSeat">座號</label>
+        <input id="joinSeat" type="number" min="1" max="60" inputmode="numeric" placeholder="例如 12">
+        <label for="joinName">暱稱</label>
+        <input id="joinName" type="text" maxlength="12" autocomplete="off" placeholder="例如 小磁鐵">
+        <div style="height:16px"></div>
+        <button class="bigbtn" id="joinBtn" type="button">加入比賽</button>
+      </div>
+    </div>
+    <div class="rules">
+      <div class="rule"><b>⚔️ 一打一淘汰</b><span>依到場人數自動配對，人數不是 2 的次方時有人輪空晉級，贏家一路打到冠軍。</span></div>
+      <div class="rule"><b>⏱️ 快答得分高</b><span>每場 8 題（含 3 題看圖題），答對 100 分起跳、越快越多；答錯扣 30 分並鎖定 3 秒。</span></div>
+      <div class="rule"><b>🔁 斷線可重連</b><span>平板斷線不用怕，重新掃碼用同一個座號加入，就能回到原本的比賽。</span></div>
+    </div>
+  </section>
+
+  <!-- 老師端 -->
+  <section id="hostView" class="hidden">
+    <div class="lobby" id="lobbyArea">
+      <div class="card center">
+        <h2>掃我加入比賽</h2>
+        <div class="qrbox" id="qrBox"><span class="muted">QR code 產生中…</span></div>
+        <div class="muted" style="margin-top:12px;font-weight:800">房間代碼</div>
+        <div class="roomcode" id="roomCodeText">------</div>
+        <p class="muted" style="margin:4px 0 0">掃不到的同學，在這頁輸入代碼也能加入</p>
+      </div>
+      <div class="card">
+        <h2>等待室 <span class="kbd" id="playerCount">0 人</span></h2>
+        <p id="lobbyHint">學生掃 QR code 後會出現在這裡，至少 2 人才能開始。</p>
+        <div class="players" id="playerList"></div>
+        <div class="rowbtns">
+          <button class="bigbtn green" id="startBtn" type="button" disabled>開始比賽</button>
+        </div>
+        <div class="rowbtns">
+          <button class="ghostbtn" id="addBotBtn" type="button">🤖 加 2 位電腦選手（測試用）</button>
+          <button class="ghostbtn" id="removeBotBtn" type="button">移除電腦選手</button>
+          <button class="ghostbtn" id="closeRoomBtn" type="button">關閉房間</button>
+        </div>
+        <p class="muted" id="bankInfo" style="margin-top:14px"></p>
+      </div>
+    </div>
+
+    <div id="boardArea" class="hidden">
+      <div class="card" style="margin-top:18px">
+        <h2 id="roundTitle">第 1 輪</h2>
+        <p id="roundHint" style="margin-bottom:0"></p>
+        <div class="matches" id="matchList"></div>
+        <div class="rowbtns">
+          <button class="bigbtn green hidden" id="nextRoundBtn" type="button">開始下一輪</button>
+          <button class="bigbtn yellow hidden" id="againBtn" type="button">再來一屆（同一批學生）</button>
+          <button class="ghostbtn" id="backLobbyBtn" type="button">回到等待室</button>
+        </div>
+      </div>
+      <div class="card champion hidden" id="championCard" style="margin-top:18px">
+        <div class="trophy">🏆</div>
+        <h2 id="championName">冠軍</h2>
+        <p class="muted" id="championSub"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 學生端 -->
+  <section id="studentView" class="hidden">
+    <div class="stu">
+      <div class="card waiting" id="stuWaiting">
+        <div class="big" id="waitIcon">🪑</div>
+        <h2 id="waitTitle">已進入等待室</h2>
+        <p class="muted" id="waitText">等老師開始比賽…</p>
+        <div class="rowbtns" style="justify-content:center">
+          <button class="ghostbtn hidden" id="rejoinBtn" type="button">重新連線</button>
+          <button class="ghostbtn" id="leaveBtn" type="button">離開</button>
+        </div>
+      </div>
+
+      <div id="stuMatch" class="hidden">
+        <div class="scorebar">
+          <div class="pbox me"><div class="nm" id="meName">我</div><div class="sc" id="meScore">0</div><div class="st" id="meStatus"></div></div>
+          <div class="pbox" style="align-self:center"><div class="nm">VS</div><div class="st" id="roundLabel"></div></div>
+          <div class="pbox"><div class="nm" id="opName">對手</div><div class="sc" id="opScore">0</div><div class="st" id="opStatus"></div></div>
+        </div>
+        <div class="card">
+          <div class="qmeta"><span id="qCount">第 1 / 8 題</span><span id="qType"></span><span id="qTimerText"></span></div>
+          <div class="timerbar"><i id="timerFill"></i></div>
+          <div class="diagram hidden" id="diagramBox"></div>
+          <div class="prompt" id="promptText"></div>
+          <div class="options" id="optionBox"></div>
+          <div class="feedback" id="feedbackBox"></div>
+        </div>
+      </div>
+
+      <div class="card champion hidden" id="stuChampion">
+        <div class="trophy">🏆</div>
+        <h2 id="stuChampionName"></h2>
+        <p class="muted" id="stuChampionSub"></p>
+        <div class="rowbtns" style="justify-content:center">
+          <button class="ghostbtn" id="stuLeaveBtn" type="button">離開</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">六年級自然「電與磁」單元 · 每場 8 題含 3 題看圖題 · 老師的電腦是裁判主機，比賽中請勿關閉老師的頁面</p>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+"use strict";
+/* ============ 題庫（六年級南一「電與磁」，題幹一句話、選項等長防猜） ============ */
+var QUESTIONS = [{"id": "q01", "t": "choice", "p": "N 極對 N 極靠近，會怎樣？", "o": ["互相推開", "互相吸住", "沒有反應", "磁性消失"], "a": 0, "e": "同極相斥、異極相吸。", "d": ""}, {"id": "q02", "t": "choice", "p": "磁鐵能吸起哪一組？", "o": ["鋁箔、銅幣", "鐵釘、迴紋針", "塑膠尺、橡皮", "木鉛筆、紙片"], "a": 1, "e": "磁鐵主要吸鐵等磁性材料，鋁和銅吸不起來。", "d": ""}, {"id": "q03", "t": "truefalse", "p": "磁鐵摔斷兩半，每半都有 N、S 兩極。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "每一半都成為完整的小磁鐵，各有兩極。", "d": ""}, {"id": "q04", "t": "choice", "p": "條形磁鐵哪裡磁力最強？", "o": ["正中間", "兩端", "左半邊", "右半邊"], "a": 1, "e": "兩極磁力最強，中間最弱。", "d": ""}, {"id": "q05", "t": "choice", "p": "用指北針前，哪樣要先移開？", "o": ["木直尺", "橡皮擦", "鐵剪刀", "紙張"], "a": 2, "e": "鐵製品會使磁針偏轉，要先移開。", "d": ""}, {"id": "q06", "t": "truefalse", "p": "地磁 S 極靠近地理北極。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "異極相吸，所以磁針 N 極指向北方。", "d": ""}, {"id": "q07", "t": "choice", "p": "指北針紅色端靜止時指向？", "o": ["南方", "東方", "北方", "西方"], "a": 2, "e": "紅色端是 N 極，靜止時指向北方。", "d": ""}, {"id": "q08", "t": "diagram", "p": "斷電後，磁針會怎樣？", "o": ["繼續偏著", "轉回南北", "不停旋轉", "指向東方"], "a": 1, "e": "斷電後只受地磁影響，回到指向南北。", "d": "compass-wire"}, {"id": "q09", "t": "choice", "p": "電流方向相反，磁針偏轉會？", "o": ["方向相反", "完全不變", "停止不動", "被吸上去"], "a": 0, "e": "電流方向改變，磁場方向也相反。", "d": ""}, {"id": "q10", "t": "truefalse", "p": "空線圈通電完全沒有磁性。", "o": ["○ 正確", "╳ 錯誤"], "a": 1, "e": "空線圈通電也有弱磁性，能使磁針偏轉。", "d": ""}, {"id": "q11", "t": "choice", "p": "線圈插入鐵棒，主要作用是？", "o": ["儲存電量", "增強磁力", "改變方向", "減少發熱"], "a": 1, "e": "鐵芯能集中並增強磁力。", "d": ""}, {"id": "q12", "t": "diagram", "p": "哪個線圈吸的迴紋針較多？", "o": ["甲 20 圈", "乙 50 圈", "一樣多", "都吸不起"], "a": 1, "e": "圈數越多，磁力越強。", "d": "coils"}, {"id": "q13", "t": "choice", "p": "哪個做法不能增強磁力？", "o": ["增加圈數", "串聯電池", "換線圈顏色", "換粗鐵芯"], "a": 2, "e": "顏色和磁力無關。", "d": ""}, {"id": "q14", "t": "truefalse", "p": "電池反接，磁極互換、磁力不變。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "只換磁極，電流大小不變。", "d": ""}, {"id": "q15", "t": "choice", "p": "怎樣接電池，磁力最強？", "o": ["三個並聯", "只用一個", "三個串聯", "兩個並聯"], "a": 2, "e": "串聯加大電流，磁力最強。", "d": ""}, {"id": "q16", "t": "diagram", "p": "圖中電池是哪種接法？", "o": ["串聯", "並聯", "短路", "未接通"], "a": 0, "e": "正極接負極、頭尾相連是串聯。", "d": "battery-series"}, {"id": "q17", "t": "choice", "p": "線圈變得很熱，應該怎麼做？", "o": ["繼續通電", "斷電冷卻", "潑水降溫", "再加電池"], "a": 1, "e": "先斷電冷卻，再檢查接法。", "d": ""}, {"id": "q18", "t": "truefalse", "p": "線圈中段絕緣漆也要全部刮掉。", "o": ["○ 正確", "╳ 錯誤"], "a": 1, "e": "中段要保留絕緣，只刮兩端。", "d": ""}, {"id": "q19", "t": "choice", "p": "電磁鐵沒反應，先檢查什麼？", "o": ["鐵釘顏色", "兩端刮漆", "桌子材質", "針的大小"], "a": 1, "e": "兩端沒刮漆就無法導電。", "d": ""}, {"id": "q21", "t": "choice", "p": "停電時，哪個還吸得住？", "o": ["電子門鎖", "冰箱磁條", "電磁起重機", "電鈴鐵片"], "a": 1, "e": "冰箱磁條是一般磁鐵，不需通電。", "d": ""}, {"id": "q22", "t": "diagram", "p": "電磁鐵左端是哪一極？", "o": ["N 極", "S 極", "正極", "無磁極"], "a": 1, "e": "異極相吸，吸住 N 極的是 S 極。", "d": "poles"}, {"id": "q23", "t": "choice", "p": "磁針 N 極被推開，靠近的是？", "o": ["S 極", "N 極", "正極", "負極"], "a": 1, "e": "同極相斥，被推開表示靠近 N 極。", "d": ""}, {"id": "q24", "t": "truefalse", "p": "電磁鐵磁力可調整，一般磁鐵不能。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "改圈數或電流就能調整電磁鐵磁力。", "d": ""}, {"id": "q25", "t": "choice", "p": "馬達轉太慢，哪個做法有效？", "o": ["反接電池", "串聯電池", "擦亮外殼", "加長電線"], "a": 1, "e": "加大電流才能轉更快；反接只換方向。", "d": ""}, {"id": "q26", "t": "choice", "p": "手搖發電機的原理是？", "o": ["電生磁", "磁生電", "摩擦生熱", "光合作用"], "a": 1, "e": "轉動使磁場改變而產生電流。", "d": ""}, {"id": "q27", "t": "truefalse", "p": "馬達靠電生磁，發電機靠磁生電。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "兩者是電與磁互相轉換。", "d": ""}, {"id": "q28", "t": "choice", "p": "手機訊息靠什麼傳送？", "o": ["電線相連", "電磁波", "聲波遠傳", "磁鐵吸力"], "a": 1, "e": "手機用電磁波經基地臺傳送。", "d": ""}, {"id": "q29", "t": "choice", "p": "基地臺的作用是什麼？", "o": ["只收不送", "轉接訊息", "幫忙充電", "產生地磁"], "a": 1, "e": "基地臺收送電磁波、轉接訊息。", "d": ""}, {"id": "q30", "t": "truefalse", "p": "微波爐用電磁波加熱食物。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "微波是電磁波的一種。", "d": ""}, {"id": "q31", "t": "choice", "p": "遙控器傳送的是什麼？", "o": ["紅外線", "磁鐵吸力", "超音波", "電流"], "a": 0, "e": "遙控器用紅外線傳指令。", "d": ""}, {"id": "q32", "t": "diagram", "p": "磁針靜止時指向哪個方向？", "o": ["東西", "南北", "地心", "隨機"], "a": 1, "e": "磁針受地磁影響，沿南北排列。", "d": "earth"}, {"id": "q35", "t": "choice", "p": "研究圈數影響，其他條件要？", "o": ["一起改變", "保持相同", "隨便都行", "換大鐵釘"], "a": 1, "e": "一次只改變一個變因。", "d": ""}, {"id": "q36", "t": "choice", "p": "每多 10 圈多吸 2 支，40 圈約吸幾支？", "o": ["6 支", "8 支", "12 支", "2 支"], "a": 1, "e": "10 圈 2 支、20 圈 4 支、30 圈 6 支，40 圈約 8 支。", "d": ""}, {"id": "q37", "t": "truefalse", "p": "磁鐵隔紙板還能吸針，越遠越弱。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "磁力能穿過紙板，隨距離減弱。", "d": ""}, {"id": "q38", "t": "diagram", "p": "開關閉合後，會怎樣？", "o": ["吸起迴紋針", "還是吸不起", "電池沒電", "圈數變多"], "a": 0, "e": "電路接通，線圈產生磁性。", "d": "switch"}, {"id": "q40", "t": "diagram", "p": "哪樣最可能被磁鐵吸起？", "o": ["鐵釘", "塑膠尺", "橡皮擦", "木鉛筆"], "a": 0, "e": "磁鐵只吸鐵製品。", "d": "attract"}, {"id": "q41", "t": "choice", "p": "怎樣把鐵針磁化？", "o": ["同方向摩擦", "曬太陽", "敲打桌面", "泡在水裡"], "a": 0, "e": "用磁鐵同方向摩擦多次。", "d": ""}, {"id": "q42", "t": "choice", "p": "甲30圈4支、丙90圈11支，乙7支約幾圈？", "o": ["10～30 圈", "30～90 圈", "90～120 圈", "剛好 60 圈"], "a": 1, "e": "吸的數量介於甲丙之間，圈數也在兩者之間。", "d": ""}, {"id": "q43", "t": "choice", "p": "車頭 N 極靠車尾 S 極，會怎樣？", "o": ["彈開", "吸住", "沒反應", "失磁"], "a": 1, "e": "異極相吸。", "d": ""}, {"id": "q44", "t": "truefalse", "p": "鐵釘被吸住後，也能吸住第二支。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "鐵釘被磁化後暫時帶有磁性。", "d": ""}, {"id": "q45", "t": "choice", "p": "拿開磁鐵，鐵釘串掉落，原因是？", "o": ["磁性暫時", "鐵釘變重", "被風吹落", "顏色改變"], "a": 0, "e": "鐵製品的磁性不持久，離開磁鐵就變弱。", "d": ""}, {"id": "q46", "t": "choice", "p": "怎樣分辨磁鐵和普通鐵棒？", "o": ["兩端都吸磁針", "一端吸一端斥", "兩端都沒反應", "磁針不停旋轉"], "a": 1, "e": "磁鐵有兩極；鐵棒兩端都會吸引磁針。", "d": ""}, {"id": "q47", "t": "truefalse", "p": "塑膠尺吸紙屑是因為磁力。", "o": ["○ 正確", "╳ 錯誤"], "a": 1, "e": "那是靜電，不是磁力。", "d": ""}, {"id": "q48", "t": "choice", "p": "離磁鐵越近，吸力怎樣？", "o": ["越強", "越弱", "不變", "消失"], "a": 0, "e": "磁力隨距離增加而減弱。", "d": ""}, {"id": "q49", "t": "diagram", "p": "「？」是哪一極？", "o": ["S 極", "N 極", "正極", "無磁極"], "a": 1, "e": "同極相斥，被 N 極推開的是 N 極。", "d": "magnet-repel"}, {"id": "q50", "t": "choice", "p": "指北針放鐵水壺旁偏了，原因是？", "o": ["水壺太重", "鐵影響磁針", "山上無地磁", "指北針沒電"], "a": 1, "e": "鐵器會吸引磁針造成偏轉。", "d": ""}, {"id": "q51", "t": "truefalse", "p": "在南半球，磁針 N 極仍大致指北。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "地磁 S 極靠近地理北極，各地都大致指北。", "d": ""}, {"id": "q52", "t": "choice", "p": "自製磁針指北的那端是？", "o": ["S 極", "正極", "N 極", "無磁極"], "a": 2, "e": "指向北方的就是 N 極。", "d": ""}, {"id": "q53", "t": "choice", "p": "磁鐵 S 極靠近磁針 N 極，會怎樣？", "o": ["被吸過去", "被推開", "完全不動", "磁性消失"], "a": 0, "e": "異極相吸，磁針會偏轉靠過去。", "d": ""}, {"id": "q54", "t": "diagram", "p": "紅色端是哪一極？", "o": ["S 極", "N 極", "正極", "無磁極"], "a": 1, "e": "指向北方的是 N 極。", "d": "compass"}, {"id": "q56", "t": "choice", "p": "導線怎樣放，磁針偏轉最明顯？", "o": ["與磁針垂直", "與磁針平行", "離得很遠", "不通電"], "a": 1, "e": "導線與磁針平行（南北向）時影響最明顯。", "d": ""}, {"id": "q57", "t": "truefalse", "p": "導線越靠近磁針，偏轉越明顯。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "磁場隨距離減弱，越近影響越大。", "d": ""}, {"id": "q58", "t": "choice", "p": "電流加大，偏轉變大，表示？", "o": ["電流越大磁越強", "電流與磁無關", "電流越大磁越弱", "磁針壞掉了"], "a": 0, "e": "偏轉越大，電流產生的磁場越強。", "d": ""}, {"id": "q59", "t": "choice", "p": "通電導線使磁針偏轉，說明什麼？", "o": ["電能生磁", "磁能生電", "針裡有電池", "導線是磁鐵"], "a": 0, "e": "這是電生磁的證據。", "d": ""}, {"id": "q60", "t": "truefalse", "p": "磁場方向和電流方向有關。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "電流相反，磁場方向也相反。", "d": ""}, {"id": "q61", "t": "diagram", "p": "再串聯一個電池，偏轉角度會？", "o": ["變小", "不變", "變大", "消失"], "a": 2, "e": "電流越大，磁場越強、偏轉越大。", "d": "compass-wire"}, {"id": "q62", "t": "choice", "p": "空線圈能偏針卻吸不起針，表示？", "o": ["完全沒磁性", "有磁性但弱", "風吹偏針", "針不是鐵的"], "a": 1, "e": "能偏針表示有磁性，只是吸力弱。", "d": ""}, {"id": "q64", "t": "choice", "p": "比較有無鐵芯，實驗要怎樣做？", "o": ["只差鐵芯有無", "一組多加電池", "用不同迴紋針", "隨便接都行"], "a": 0, "e": "只改變鐵芯，其他條件相同才公平。", "d": ""}, {"id": "q65", "t": "choice", "p": "起重機改用永久磁鐵，問題是？", "o": ["吸力太強", "不能控制放下", "磁鐵太輕", "廢鐵變鋁"], "a": 1, "e": "電磁鐵能通斷電控制吸放，一般磁鐵不能。", "d": ""}, {"id": "q66", "t": "truefalse", "p": "通電越久，磁力無限增強。", "o": ["○ 正確", "╳ 錯誤"], "a": 1, "e": "磁力由圈數、電流、鐵芯決定，久了只會發熱。", "d": ""}, {"id": "q67", "t": "choice", "p": "20、40、60 圈吸 3、5、6 支，增幅怎樣？", "o": ["越來越大", "越來越小", "完全不變", "變成零"], "a": 1, "e": "圈數越多磁力越強，但增幅變小。", "d": ""}, {"id": "q68", "t": "diagram", "p": "乙電池反接後，會怎樣？", "o": ["數量變多極不變", "數量不變極互換", "數量變零極不變", "數量極都不變"], "a": 1, "e": "反接只互換磁極，磁力大小不變。", "d": "coils"}, {"id": "q69", "t": "choice", "p": "兩組 50 圈，電池數不同，比較的是？", "o": ["圈數影響", "電流影響", "鐵芯影響", "顏色影響"], "a": 1, "e": "圈數相同、電池不同，比較電流影響。", "d": ""}, {"id": "q70", "t": "truefalse", "p": "並聯增強磁力不如串聯明顯。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "串聯加大電流；並聯電壓大致不變。", "d": ""}, {"id": "q71", "t": "diagram", "p": "圖中電池是哪種接法？", "o": ["串聯", "並聯", "短路", "未接通"], "a": 1, "e": "正接正、負接負是並聯。", "d": "battery-parallel"}, {"id": "q72", "t": "choice", "p": "線圈繞向相反，磁極方向會？", "o": ["完全相同", "剛好相反", "都沒有極", "隨機改變"], "a": 1, "e": "繞向相反，磁場方向也相反。", "d": ""}, {"id": "q73", "t": "choice", "p": "鐵棒換鋁棒磁力變弱，原因是？", "o": ["鋁棒太輕", "鋁非磁性材料", "鋁棒會短路", "鋁棒太亮"], "a": 1, "e": "鋁不是磁性材料，增強效果差。", "d": ""}, {"id": "q74", "t": "truefalse", "p": "鋼釘當鐵芯，斷電後可能殘留磁性。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "鋼的磁性較持久，可能殘留弱磁性。", "d": ""}, {"id": "q76", "t": "choice", "p": "電鈴連續響，是因為電路怎樣？", "o": ["一直斷路", "反覆通斷", "電池充電", "圈數增加"], "a": 1, "e": "反覆接通斷開，鐵片來回敲擊。", "d": ""}, {"id": "q77", "t": "diagram", "p": "要放下鐵塊，應該怎麼做？", "o": ["加大電流", "切斷電源", "反接電池", "搖晃吊臂"], "a": 1, "e": "斷電後磁性消失，鐵塊掉下。", "d": "crane"}, {"id": "q78", "t": "choice", "p": "電磁鐵吸不起鋁罐，原因是？", "o": ["鋁罐太滑", "鋁非磁性材料", "鋁罐太重", "電磁鐵壞了"], "a": 1, "e": "鋁、銅不是磁性材料。", "d": ""}, {"id": "q79", "t": "truefalse", "p": "只要是金屬，電磁鐵都能吸起。", "o": ["○ 正確", "╳ 錯誤"], "a": 1, "e": "鋁、銅等金屬吸不起來。", "d": ""}, {"id": "q80", "t": "choice", "p": "磁性忽有忽無，最可能是什麼？", "o": ["鐵芯太粗", "接點接觸不良", "圈數太多", "迴紋針太小"], "a": 1, "e": "電流時通時斷，通常是接點鬆動。", "d": ""}, {"id": "q81", "t": "choice", "p": "漆包線兩端刮漆，目的是？", "o": ["比較漂亮", "讓電流流入", "增加圈數", "變成磁鐵"], "a": 1, "e": "兩端刮漆才能導電接通。", "d": ""}, {"id": "q82", "t": "diagram", "p": "圖中電磁鐵沒磁性，原因是？", "o": ["電流太大", "電路未接通", "電池反接", "圈數不足"], "a": 1, "e": "開關斷開，沒有電流就沒有磁性。", "d": "switch"}, {"id": "q84", "t": "choice", "p": "哪組電磁鐵磁力最強？", "o": ["10 圈 1 電池鋁棒", "100 圈 3 串聯粗鐵芯", "100 圈無電池粗鐵芯", "10 圈 3 並聯無鐵芯"], "a": 1, "e": "圈數多、串聯電流大、有鐵芯最強。", "d": ""}, {"id": "q85", "t": "truefalse", "p": "電磁鐵磁極可控制，一般磁鐵固定。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "改變電流方向就能互換電磁鐵磁極。", "d": ""}, {"id": "q86", "t": "diagram", "p": "電池反接後，左端會怎樣？", "o": ["吸得更緊", "推開 N 極", "沒有反應", "改變條磁"], "a": 1, "e": "左端變 N 極，同極相斥推開。", "d": "poles"}, {"id": "q87", "t": "choice", "p": "馬達接電池會轉，主要是因為？", "o": ["線圈受磁力轉動", "電池把電吹進去", "磁鐵被電流熔化", "線圈自己產生風"], "a": 0, "e": "通電線圈在磁場中受力轉動。", "d": ""}, {"id": "q88", "t": "truefalse", "p": "馬達電池反接，轉向相反。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "電流方向改變，轉向跟著改變。", "d": ""}, {"id": "q89", "t": "choice", "p": "電風扇強風檔，改變的是什麼？", "o": ["磁鐵顏色", "電流大小", "葉片數量", "房間溫度"], "a": 1, "e": "電流越大，馬達轉越快。", "d": ""}, {"id": "q90", "t": "choice", "p": "馬達完全不轉，先檢查什麼？", "o": ["外殼顏色", "電路接通", "桌子平整", "電池包裝"], "a": 1, "e": "先確認電路接通、接點牢固。", "d": ""}, {"id": "q91", "t": "choice", "p": "換新電池馬達變快，原因是？", "o": ["新電池較重", "舊電池電量不足", "新電池有磁性", "車子自己修好"], "a": 1, "e": "電量不足時電流變小、轉速變慢。", "d": ""}, {"id": "q93", "t": "choice", "p": "水力發電機的原理是？", "o": ["電生磁", "磁生電", "摩擦生電", "光合作用"], "a": 1, "e": "轉動使磁場改變而產生電流。", "d": ""}, {"id": "q94", "t": "truefalse", "p": "手搖發電機搖越快，燈越亮。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "轉速越快，電流越強。", "d": ""}, {"id": "q95", "t": "choice", "p": "發電機反方向搖，有什麼不同？", "o": ["電流方向相反", "燈泡變馬達", "完全不發電", "磁鐵消失"], "a": 0, "e": "轉向相反，電流方向也相反，燈照樣亮。", "d": ""}, {"id": "q96", "t": "choice", "p": "腳踏車燈騎越快越亮，原因是？", "o": ["輪胎生熱", "發電機轉更快", "風比較大", "燈自己充電"], "a": 1, "e": "轉速越快，電流越強、燈越亮。", "d": ""}, {"id": "q97", "t": "truefalse", "p": "磁鐵靜放在線圈旁，能持續發電。", "o": ["○ 正確", "╳ 錯誤"], "a": 1, "e": "需要磁場改變，靜止不動不會發電。", "d": ""}, {"id": "q98", "t": "choice", "p": "磁鐵在線圈中移動，指針擺動，表示？", "o": ["磁能生電", "線圈有電池", "風吹指針", "互相吸引"], "a": 0, "e": "磁場改變時線圈產生電流。", "d": ""}, {"id": "q99", "t": "choice", "p": "哪一項不是電磁波？", "o": ["陽光", "微波", "聲波", "紅外線"], "a": 2, "e": "聲波需要介質，不是電磁波。", "d": ""}, {"id": "q100", "t": "truefalse", "p": "電磁波能在真空中傳播。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "電磁波不需要介質，陽光能到地球。", "d": ""}, {"id": "q101", "t": "choice", "p": "太空站通話靠什麼傳送？", "o": ["聲波", "電磁波", "磁力", "電線"], "a": 1, "e": "太空沒有空氣傳聲，靠電磁波。", "d": ""}, {"id": "q102", "t": "choice", "p": "紅外線體溫槍偵測什麼？", "o": ["人體紅外線", "人體磁場", "皮膚聲音", "空氣電流"], "a": 0, "e": "接收人體發出的紅外線換算溫度。", "d": ""}, {"id": "q103", "t": "truefalse", "p": "金屬碗放微波爐最安全。", "o": ["○ 正確", "╳ 錯誤"], "a": 1, "e": "金屬會反射微波、可能產生火花。", "d": ""}, {"id": "q104", "t": "choice", "p": "Wi-Fi 隔牆變弱，原因是？", "o": ["被牆吸收減弱", "牆吸進電池", "失去磁性", "空氣壓住"], "a": 0, "e": "電磁波穿牆被吸收或反射而減弱。", "d": ""}, {"id": "q106", "t": "choice", "p": "X 光能分辨骨頭肌肉，原因是？", "o": ["骨頭發光", "穿透程度不同", "肌肉吸 X 光", "只穿透明皮膚"], "a": 1, "e": "骨頭吸收較多，明暗不同就能分辨。", "d": ""}, {"id": "q107", "t": "truefalse", "p": "手機和基地臺互相收送電磁波。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "雙向收送才能通話上網。", "d": ""}, {"id": "q108", "t": "diagram", "p": "磁針能指南北，原因是？", "o": ["地球有磁場", "針裡有馬達", "自轉帶動", "陽光吸引"], "a": 0, "e": "地球像大磁鐵，磁針受地磁影響。", "d": "earth"}, {"id": "q109", "t": "choice", "p": "串聯1、2、3個電池吸4、7、9支，4個約吸？", "o": ["4 支", "約 10 支", "20 支以上", "0 支"], "a": 1, "e": "磁力增強但增幅變小，約 10 支上下。", "d": ""}, {"id": "q110", "t": "truefalse", "p": "兩電磁鐵同極相對也會排斥。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "和一般磁鐵一樣，同極相斥。", "d": ""}, {"id": "q111", "t": "choice", "p": "磁浮列車懸浮主要靠什麼？", "o": ["磁力撐起車身", "風吹起車身", "軌道彈簧", "電磁波推動"], "a": 0, "e": "用電磁鐵磁力使車身懸浮。", "d": ""}, {"id": "q112", "t": "diagram", "p": "右磁鐵翻面 S 極對 N 極，會怎樣？", "o": ["繼續推開", "互相吸住", "失去磁性", "沒有反應"], "a": 1, "e": "翻面後異極相對，改為吸引。", "d": "magnet-repel"}, {"id": "q114", "t": "choice", "p": "磁力突然變弱，哪個原因最不可能？", "o": ["電池沒電", "接點氧化", "圈數減少", "針換顏色"], "a": 3, "e": "顏色和磁力無關。", "d": ""}, {"id": "q115", "t": "diagram", "p": "旁邊放通電電磁鐵，磁針會？", "o": ["仍指北方", "偏轉方向", "磁性消失", "不停旋轉"], "a": 1, "e": "電磁鐵有磁場，會使磁針偏轉。", "d": "compass"}, {"id": "q116", "t": "choice", "p": "磁針 N 極被吸，這端是？怎樣換極？", "o": ["S 極，反接電池", "N 極，增加圈數", "S 極，抽出鐵芯", "N 極，切斷電源"], "a": 0, "e": "吸住 N 極的是 S 極；反接可換極。", "d": ""}, {"id": "q117", "t": "diagram", "p": "再串聯一個電池，馬達會？", "o": ["轉更快", "轉向相反", "立刻停止", "變發電機"], "a": 0, "e": "串聯增加電流，轉得更快。", "d": "battery-series"}, {"id": "q119", "t": "truefalse", "p": "磁鐵常摔打加熱，磁性會減弱。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "敲打和高溫會破壞磁性。", "d": ""}, {"id": "q120", "t": "choice", "p": "保存磁鐵，哪種方式恰當？", "o": ["放火爐旁", "避免摔打高溫", "每天敲一敲", "泡熱水裡"], "a": 1, "e": "避免敲打、摔落和高溫。", "d": ""}, {"id": "q122", "t": "diagram", "p": "吊鐵塊時停電，會怎樣？", "o": ["繼續吸住", "鐵塊掉落", "飛向天空", "變成鋁塊"], "a": 1, "e": "斷電後磁性消失，鐵塊掉落。", "d": "crane"}, {"id": "q123", "t": "choice", "p": "三次吸 5、6、5 支，第四次 15 支，應該？", "o": ["直接採用", "檢查重測", "改成 5 支", "宣布新發現"], "a": 1, "e": "異常數據要檢查原因、重新測量。", "d": ""}, {"id": "q124", "t": "truefalse", "p": "實驗做一次就能下可靠結論。", "o": ["○ 正確", "╳ 錯誤"], "a": 1, "e": "重複多次結果一致才可靠。", "d": ""}, {"id": "q125", "t": "choice", "p": "電池新舊不同，比較有什麼問題？", "o": ["沒有問題", "條件不公平", "迴紋針太多", "教室太亮"], "a": 1, "e": "電量影響電流，條件不同無法公平比較。", "d": ""}, {"id": "q126", "t": "diagram", "p": "並聯燈泡和一個電池比，會怎樣？", "o": ["更亮用不久", "亮度同用更久", "完全不亮", "亮度減半"], "a": 1, "e": "並聯電壓不變，亮度相近、可用較久。", "d": "battery-parallel"}, {"id": "q128", "t": "choice", "p": "停電時，哪組還能作用？", "o": ["門鎖和電鈴", "指北針和磁條", "起重機和門鎖", "遙控器和微波爐"], "a": 1, "e": "指北針靠地磁、磁條不需通電。", "d": ""}, {"id": "q129", "t": "truefalse", "p": "電磁鐵和磁鐵都同極相斥異極相吸。", "o": ["○ 正確", "╳ 錯誤"], "a": 0, "e": "兩者都有 N、S 兩極，規則相同。", "d": ""}, {"id": "q130", "t": "choice", "p": "自動吸鐵罐再放下，最好用什麼？", "o": ["一般磁鐵", "電磁鐵", "塑膠吸盤", "電風扇"], "a": 1, "e": "電磁鐵可通斷電控制吸放。", "d": ""}, {"id": "q131", "t": "diagram", "p": "圖中哪處吸的迴紋針最多？", "o": ["兩端", "中間", "左半", "右半"], "a": 0, "e": "磁鐵兩極磁力最強，中間最弱。", "d": "magnet-ends"}, {"id": "q132", "t": "diagram", "p": "拿開磁鐵後，鐵釘串會怎樣？", "o": ["繼續串著", "大多掉落", "吸得更緊", "變成磁鐵"], "a": 1, "e": "鐵釘的磁性只是暫時的。", "d": "pin-chain"}, {"id": "q133", "t": "diagram", "p": "斷口處分別是哪一極？", "o": ["左 S 右 N", "左 N 右 S", "都是 N 極", "都是 S 極"], "a": 0, "e": "每半都有兩極，斷口與外端相反。", "d": "broken-magnet"}, {"id": "q134", "t": "diagram", "p": "哪個吸起的迴紋針較多？", "o": ["甲有鐵芯", "乙無鐵芯", "一樣多", "都吸不起"], "a": 0, "e": "鐵芯能增強磁力。", "d": "coil-core"}, {"id": "q135", "t": "diagram", "p": "哪個電磁鐵磁力較強？", "o": ["甲 1 電池", "乙 2 串聯", "一樣強", "都沒磁性"], "a": 1, "e": "串聯電池電流較大，磁力較強。", "d": "battery-count"}, {"id": "q136", "t": "diagram", "p": "電池反接後，扇葉會怎樣？", "o": ["轉向相反", "轉得更快", "停止不動", "變發電機"], "a": 0, "e": "電流方向改變，轉向相反。", "d": "motor"}, {"id": "q137", "t": "diagram", "p": "搖得更快，燈泡會怎樣？", "o": ["更亮", "更暗", "熄滅", "不變"], "a": 0, "e": "轉速越快，產生的電流越強。", "d": "generator"}, {"id": "q138", "t": "diagram", "p": "按下開關，電鈴為什麼響？", "o": ["鐵片被吸敲擊", "電池發出聲音", "磁鐵自己震動", "電線互相碰撞"], "a": 0, "e": "電磁鐵反覆吸放鐵片敲擊發聲。", "d": "bell"}, {"id": "q139", "t": "diagram", "p": "列車浮起是靠什麼？", "o": ["磁力相斥", "車身很輕", "軌道彈簧", "風力托起"], "a": 0, "e": "用磁力使車身懸浮，減少摩擦。", "d": "maglev"}, {"id": "q140", "t": "diagram", "p": "手機和基地臺靠什麼聯絡？", "o": ["電磁波", "聲波", "磁力", "電線"], "a": 0, "e": "手機與基地臺收送電磁波。", "d": "phone-wave"}, {"id": "q141", "t": "diagram", "p": "磁針 N 極會轉向哪邊？", "o": ["轉向磁鐵 S 極", "轉向磁鐵 N 極", "保持指向北方", "不停旋轉不停"], "a": 0, "e": "異極相吸，N 極被 S 極吸引。", "d": "compass-magnet"}, {"id": "q142", "t": "diagram", "p": "哪支迴紋針先被吸過去？", "o": ["離得近的", "離得遠的", "同時吸到", "都不會動"], "a": 0, "e": "越靠近磁鐵，吸力越強。", "d": "distance"}, {"id": "q143", "t": "diagram", "p": "開關閉合，迴紋針會怎樣？", "o": ["被吸起來", "留在桌上", "被推開來", "變成磁鐵"], "a": 0, "e": "電路接通，電磁鐵產生磁性。", "d": "switch-closed"}, {"id": "q144", "t": "diagram", "p": "電磁鐵通電後，哪個會被吸起？", "o": ["鐵罐", "鋁罐", "銅線", "塑膠瓶"], "a": 0, "e": "磁鐵只吸鐵等磁性材料。", "d": "iron-alu"}, {"id": "q145", "t": "diagram", "p": "遙控器靠什麼傳指令？", "o": ["紅外線", "聲波", "磁力", "電流"], "a": 0, "e": "遙控器用紅外線這種電磁波。", "d": "remote"}, {"id": "q146", "t": "diagram", "p": "停電後，哪個還吸得住門？", "o": ["冰箱磁條", "電子門鎖", "電磁起重機", "電鈴鐵片"], "a": 0, "e": "冰箱磁條不需通電就有磁性。", "d": "door-fridge"}, {"id": "q147", "t": "diagram", "p": "兩線圈繞向相反，磁極會？", "o": ["方向相反", "方向相同", "都沒有極", "隨機改變"], "a": 0, "e": "繞向相反，磁場方向也相反。", "d": "coil-direction"}, {"id": "q148", "t": "diagram", "p": "磁針偏轉，表示導線怎樣？", "o": ["有電流通過", "沒有電流", "是磁鐵做的", "離磁針太遠"], "a": 0, "e": "電流產生磁場使磁針偏轉。", "d": "compass-wire"}, {"id": "q149", "t": "diagram", "p": "在地球上，磁針大致指向？", "o": ["南北方向", "東西方向", "地心方向", "隨機方向"], "a": 0, "e": "磁針受地磁影響指向南北。", "d": "earth"}, {"id": "q150", "t": "diagram", "p": "圖中鐵塊為什麼不掉？", "o": ["通電產生吸力", "鐵塊黏在上面", "鐵塊重量很輕", "繩子綁住鐵塊"], "a": 0, "e": "電磁鐵通電產生磁性吸住鐵塊。", "d": "crane"}];
+
+/* 變化題：用組合方式擴充題庫，讓同一屆盡量不重複出題 */
+(function(){
+  var n=0;
+  function add(t,p,o,a,e,d){ n++; QUESTIONS.push({id:"x"+n,t:t,p:p,o:o,a:a,e:e,d:d||""}); }
+  var coilPairs=[[10,30],[20,50],[30,60],[15,45],[25,75],[40,80],[20,40],[30,90],[50,100],[10,60],[35,70],[45,90]];
+  coilPairs.forEach(function(pr,i){
+    var aFirst=i%2===0, A=aFirst?pr[0]:pr[1], B=aFirst?pr[1]:pr[0];
+    add("choice","甲"+A+"圈、乙"+B+"圈，誰磁力強？",["甲較強","乙較強","一樣強","都沒磁"],A>B?0:1,"其他條件相同時，圈數越多磁力越強。");
+  });
+  var batPairs=[[1,2],[2,3],[1,3],[2,4],[1,4],[3,4]];
+  batPairs.forEach(function(pr,i){
+    var aFirst=i%2===1, A=aFirst?pr[1]:pr[0], B=aFirst?pr[0]:pr[1];
+    add("choice","甲"+A+"顆、乙"+B+"顆串聯，誰磁力強？",["甲較強","乙較強","一樣強","都沒磁"],A>B?0:1,"串聯電池越多，電流越大，磁力越強。");
+  });
+  var poleCases=[
+    ["N 極對 N 極靠近，會怎樣？",0],["S 極對 S 極靠近，會怎樣？",0],
+    ["N 極對 S 極靠近，會怎樣？",1],["S 極對 N 極靠近，會怎樣？",1],
+    ["兩磁鐵同極相對，會怎樣？",0],["兩磁鐵異極相對，會怎樣？",1]];
+  poleCases.forEach(function(c){ add("choice",c[0],["互相推開","互相吸住","沒有反應","磁性消失"],c[1],"同極相斥、異極相吸。"); });
+  var ironItems=["鐵釘","迴紋針","鐵剪刀","鐵罐子","大頭針","鐵湯匙"];
+  var nonIron=["塑膠尺","橡皮擦","木鉛筆","鋁箔紙","銅硬幣","紙卡片","玻璃珠","布手帕"];
+  for(var i=0;i<12;i++){
+    var correct=ironItems[i%ironItems.length];
+    var opts=[correct,nonIron[i%8],nonIron[(i+3)%8],nonIron[(i+5)%8]];
+    var pos=i%4, tmp=opts[0]; opts[0]=opts[pos]; opts[pos]=tmp;
+    add("choice","磁鐵能吸起哪一個？",opts,pos,"磁鐵主要吸鐵等磁性材料，鋁、銅、塑膠吸不起來。");
+  }
+  var tf=[
+    ["電磁鐵斷電後，磁性就消失。",0],["線圈圈數越多，磁力越強。",0],
+    ["電池反接，電磁鐵磁極互換。",0],["鋁棒當鐵芯，磁力增強最多。",1],
+    ["指北針紅端靜止時指向南方。",1],["通電導線能使磁針偏轉。",0],
+    ["一般磁鐵的磁力可以隨意調整。",1],["馬達電池反接，轉向會相反。",0],
+    ["發電機是利用磁生電的原理。",0],["手機靠聲波和基地臺聯絡。",1],
+    ["磁鐵中間的磁力比兩端強。",1],["電磁起重機斷電就能放下鐵塊。",0],
+    ["漆包線中段絕緣漆要全部刮掉。",1],["串聯電池能讓電磁鐵磁力變強。",0],
+    ["磁鐵隔著紙板完全吸不到鐵針。",1],["地球本身就像一個大磁鐵。",0]];
+  tf.forEach(function(c){ add("truefalse",c[0],["○ 正確","╳ 錯誤"],c[1],c[1]===0?"敘述正確。":"敘述錯誤，想想課堂實驗的結果。"); });
+  var scenes=[
+    ["電鈴響個不停，靠的是什麼？",["電磁鐵反覆吸放","電池發出聲音","磁鐵自己震動","電線互相碰撞"],0],
+    ["磁浮列車浮起，靠的是什麼？",["磁力互相排斥","車身非常輕巧","軌道裝有彈簧","風力把車托起"],0],
+    ["手搖發電機搖更快，燈會怎樣？",["變得更亮","變得更暗","立刻熄滅","完全不變"],0],
+    ["電風扇轉太慢，先檢查什麼？",["電路是否接通","葉片的顏色","房間的溫度","外殼的材質"],0],
+    ["遙控器對著電視按，傳的是？",["紅外線","超音波","磁鐵吸力","電流訊號"],0],
+    ["微波爐加熱食物，靠的是什麼？",["電磁波","磁鐵吸力","聲波震動","摩擦生熱"],0],
+    ["耳機發出聲音，靠的是什麼？",["薄膜震動","磁鐵旋轉","電線發熱","電池膨脹"],0],
+    ["電子門鎖停電時，會怎樣？",["失去吸力","吸得更緊","變成磁鐵","完全不變"],0],
+    ["自製磁針指北端，是哪一極？",["N 極","S 極","正極","無磁極"],0],
+    ["鐵釘被磁鐵吸住後，還能怎樣？",["再吸第二支","變成鋁釘","自己發電","失去重量"],0],
+    ["線圈通電發熱，應該怎麼做？",["先斷電冷卻","繼續通電","潑水降溫","再加電池"],0],
+    ["比較磁力實驗，要注意什麼？",["只改一個變因","全部一起改","隨便接都行","換不同鐵針"],0]];
+  scenes.forEach(function(s,i){
+    var opts=s[1].slice(), pos=i%4, t=opts[0]; opts[0]=opts[pos]; opts[pos]=t;
+    add("choice",s[0],opts,pos,"想想電與磁互相作用的原理。");
+  });
+})();
+
+/* ============ 看圖題 SVG 示意圖 ============ */
+function svgWrap(inner){ return '<svg viewBox="0 0 520 240" role="img" aria-label="題目示意圖">'+inner+'</svg>'; }
+function magnet(x,y,w,left,right,flip){
+  var c1=flip?"#2563eb":"#dc2626", c2=flip?"#dc2626":"#2563eb";
+  return '<g><rect x="'+x+'" y="'+y+'" width="'+(w/2)+'" height="44" fill="'+c1+'"/>'+
+    '<rect x="'+(x+w/2)+'" y="'+y+'" width="'+(w/2)+'" height="44" fill="'+c2+'"/>'+
+    '<text x="'+(x+w/4)+'" y="'+(y+30)+'" font-size="24" font-weight="bold" fill="#fff" text-anchor="middle">'+left+'</text>'+
+    '<text x="'+(x+w*3/4)+'" y="'+(y+30)+'" font-size="24" font-weight="bold" fill="#fff" text-anchor="middle">'+right+'</text></g>';
+}
+function coil(x,y,label,turns,core){
+  var s='<g><rect x="'+x+'" y="'+y+'" width="150" height="26" rx="6" fill="'+(core?"#94a3b8":"#e2e8f0")+'" stroke="#64748b"/>';
+  var step=140/Math.max(turns,4);
+  for(var i=0;i<turns;i++){ s+='<line x1="'+(x+6+i*step)+'" y1="'+(y-6)+'" x2="'+(x+6+i*step)+'" y2="'+(y+32)+'" stroke="#b45309" stroke-width="3"/>'; }
+  s+='<text x="'+(x+75)+'" y="'+(y+62)+'" font-size="19" font-weight="bold" fill="#14213d" text-anchor="middle">'+label+'</text></g>';
+  return s;
+}
+function battery(x,y,label){
+  return '<g><rect x="'+x+'" y="'+y+'" width="86" height="40" rx="8" fill="#facc15" stroke="#a16207" stroke-width="2"/>'+
+    '<rect x="'+(x+86)+'" y="'+(y+11)+'" width="10" height="18" fill="#64748b"/>'+
+    '<text x="'+(x+43)+'" y="'+(y+27)+'" font-size="19" font-weight="bold" fill="#713f12" text-anchor="middle">'+(label||"電池")+'</text></g>';
+}
+function compass(cx,cy,angle){
+  return '<g><circle cx="'+cx+'" cy="'+cy+'" r="62" fill="#fff" stroke="#2563eb" stroke-width="4"/>'+
+    '<text x="'+cx+'" y="'+(cy-72)+'" font-size="22" font-weight="bold" fill="#14213d" text-anchor="middle">北</text>'+
+    '<g transform="rotate('+angle+' '+cx+' '+cy+')"><polygon points="'+cx+','+(cy-50)+' '+(cx-11)+','+cy+' '+(cx+11)+','+cy+'" fill="#dc2626"/>'+
+    '<polygon points="'+cx+','+(cy+50)+' '+(cx-11)+','+cy+' '+(cx+11)+','+cy+'" fill="#2563eb"/></g>'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="#14213d"/></g>';
+}
+function clips(x,y,count){
+  var s=''; for(var i=0;i<count;i++){ s+='<rect x="'+(x+i*22)+'" y="'+y+'" width="14" height="30" rx="7" fill="none" stroke="#475569" stroke-width="3"/>'; } return s;
+}
+function waves(x,y){
+  return '<g fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round">'+
+    '<path d="M'+x+' '+(y-24)+' A34 34 0 0 1 '+x+' '+(y+24)+'"/>'+
+    '<path d="M'+(x+22)+' '+(y-40)+' A56 56 0 0 1 '+(x+22)+' '+(y+40)+'"/>'+
+    '<path d="M'+(x+44)+' '+(y-56)+' A78 78 0 0 1 '+(x+44)+' '+(y+56)+'"/></g>';
+}
+function diagramSVG(type){
+  var T=function(x,y,s,size){return '<text x="'+x+'" y="'+y+'" font-size="'+(size||20)+'" font-weight="bold" fill="#14213d" text-anchor="middle">'+s+'</text>';};
+  switch(type){
+    case "compass-wire": return svgWrap(compass(190,125,38)+'<line x1="90" y1="52" x2="300" y2="52" stroke="#b45309" stroke-width="6"/>'+battery(330,32)+T(195,215,"通電導線旁，磁針偏轉了"));
+    case "compass": return svgWrap(compass(260,128,0)+T(260,222,"紅色端指向北方"));
+    case "compass-magnet": return svgWrap(compass(170,128,55)+magnet(320,105,170,"S","N")+T(260,222,"磁鐵 S 極靠近磁針"));
+    case "coils": return svgWrap(coil(60,70,"甲 20 圈",6,true)+clips(95,150,2)+coil(310,70,"乙 50 圈",14,true)+clips(335,150,5));
+    case "coil-core": return svgWrap(coil(60,70,"甲 有鐵芯",10,true)+clips(90,150,4)+coil(310,70,"乙 無鐵芯",10,false)+clips(350,150,1));
+    case "coil-direction": return svgWrap(coil(60,80,"甲 線圈",10,true)+T(135,70,"繞向 →")+coil(310,80,"乙 線圈",10,true)+T(385,70,"← 繞向相反"));
+    case "battery-series": return svgWrap(battery(90,95)+'<line x1="186" y1="115" x2="240" y2="115" stroke="#14213d" stroke-width="4"/>'+battery(240,95)+T(260,190,"正極接負極，頭尾相連"));
+    case "battery-parallel": return svgWrap(battery(200,45)+battery(200,140)+'<path d="M200 65 H150 V160 H200 M296 65 H350 V160 H296" fill="none" stroke="#14213d" stroke-width="4"/>'+T(260,222,"正接正、負接負"));
+    case "battery-count": return svgWrap(coil(50,60,"甲 1 顆電池",10,true)+battery(85,140)+coil(310,60,"乙 2 顆串聯",10,true)+battery(320,140)+battery(420,140));
+    case "poles": return svgWrap(coil(70,95,"電磁鐵",12,true)+magnet(300,88,180,"N","S")+T(150,80,"左端 ？")+T(390,80,"條形磁鐵被吸住"));
+    case "magnet-repel": return svgWrap(magnet(60,95,180,"S","N")+'<text x="262" y="128" font-size="30" font-weight="bold" fill="#dc2626" text-anchor="middle">← →</text>'+magnet(290,95,180,"？","S")+T(260,200,"兩磁鐵互相推開"));
+    case "magnet-ends": return svgWrap(magnet(120,70,280,"N","S")+clips(105,140,4)+clips(240,150,1)+clips(345,140,4)+T(260,215,"迴紋針分布情形"));
+    case "broken-magnet": return svgWrap(magnet(70,95,170,"N","？")+'<path d="M252 88 l14 18 l-14 18 l14 18" fill="none" stroke="#14213d" stroke-width="4"/>'+magnet(285,95,170,"？","S")+T(260,200,"磁鐵摔斷成兩半"));
+    case "pin-chain": return svgWrap(magnet(190,35,160,"N","S")+'<g stroke="#475569" stroke-width="5"><line x1="270" y1="82" x2="270" y2="125"/><line x1="270" y1="128" x2="270" y2="168"/><line x1="270" y1="171" x2="270" y2="208"/></g>'+T(380,140,"鐵釘一支吸一支"));
+    case "attract": return svgWrap(magnet(180,40,170,"N","S")+T(90,180,"鐵釘")+T(200,180,"塑膠尺")+T(320,180,"橡皮擦")+T(430,180,"木鉛筆")+T(260,222,"磁鐵下方放了四樣東西"));
+    case "iron-alu": return svgWrap(coil(185,45,"電磁鐵通電",12,true)+T(110,185,"鐵罐")+T(230,185,"鋁罐")+T(340,185,"銅線")+T(445,185,"塑膠瓶"));
+    case "distance": return svgWrap(magnet(60,90,160,"N","S")+clips(255,95,1)+T(262,160,"近")+clips(420,95,1)+T(427,160,"遠"));
+    case "switch": return svgWrap(battery(60,95)+'<path d="M156 115 H230" stroke="#14213d" stroke-width="4"/><line x1="230" y1="115" x2="285" y2="75" stroke="#14213d" stroke-width="5"/><circle cx="230" cy="115" r="6" fill="#14213d"/><circle cx="292" cy="115" r="6" fill="#14213d"/>'+coil(330,100,"電磁鐵",10,true)+T(262,60,"開關斷開"));
+    case "switch-closed": return svgWrap(battery(60,95)+'<path d="M156 115 H292" stroke="#14213d" stroke-width="4"/><circle cx="230" cy="115" r="6" fill="#14213d"/><circle cx="292" cy="115" r="6" fill="#14213d"/>'+coil(330,100,"電磁鐵",10,true)+clips(370,165,3)+T(262,60,"開關閉合"));
+    case "crane": return svgWrap('<rect x="60" y="30" width="400" height="18" fill="#64748b"/><line x1="260" y1="48" x2="260" y2="95" stroke="#14213d" stroke-width="4"/>'+coil(185,95,"電磁鐵",12,true)+'<rect x="195" y="150" width="130" height="52" fill="#475569"/><text x="260" y="184" font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">鐵塊</text>');
+    case "earth": return svgWrap('<circle cx="260" cy="118" r="82" fill="#93c5fd" stroke="#2563eb" stroke-width="4"/><path d="M205 70 q40 -25 75 5 q-20 35 -60 25 q-30 -8 -15 -30 M285 140 q45 -10 55 25 q-30 25 -60 5 q-15 -18 5 -30" fill="#4ade80"/>'+T(260,28,"北")+compass(430,120,0));
+    case "motor": return svgWrap('<circle cx="210" cy="115" r="68" fill="#e0f2fe" stroke="#2563eb" stroke-width="4"/><g fill="#38bdf8"><ellipse cx="210" cy="72" rx="20" ry="34"/><ellipse cx="248" cy="138" rx="34" ry="20"/><ellipse cx="172" cy="138" rx="34" ry="20"/></g><circle cx="210" cy="115" r="13" fill="#14213d"/>'+battery(350,95)+T(210,218,"電動扇葉（馬達）"));
+    case "generator": return svgWrap('<circle cx="170" cy="115" r="58" fill="#fef9c3" stroke="#a16207" stroke-width="4"/><line x1="170" y1="115" x2="228" y2="70" stroke="#14213d" stroke-width="6"/><circle cx="238" cy="62" r="13" fill="#dc2626"/>'+T(170,205,"手搖發電機")+'<circle cx="390" cy="105" r="42" fill="#fde047" stroke="#a16207" stroke-width="4"/><text x="390" y="116" font-size="26" text-anchor="middle">💡</text>'+T(390,185,"燈泡"));
+    case "bell": return svgWrap(coil(70,95,"電磁鐵",10,true)+'<rect x="255" y="70" width="16" height="90" fill="#475569"/><circle cx="330" cy="80" r="42" fill="#facc15" stroke="#a16207" stroke-width="4"/><text x="330" y="92" font-size="30" text-anchor="middle">🔔</text>'+T(260,215,"按下開關，鐵片敲擊鈴鐺"));
+    case "maglev": return svgWrap('<rect x="110" y="70" width="300" height="62" rx="28" fill="#38bdf8"/><rect x="140" y="86" width="240" height="24" rx="12" fill="#e0f2fe"/><rect x="70" y="168" width="380" height="16" fill="#64748b"/><text x="180" y="162" font-size="26" font-weight="bold" fill="#dc2626">↑ ↑ ↑</text><text x="320" y="162" font-size="26" font-weight="bold" fill="#dc2626">↑ ↑ ↑</text>'+T(260,222,"列車浮在軌道上方"));
+    case "phone-wave": return svgWrap('<rect x="80" y="60" width="70" height="125" rx="12" fill="#14213d"/><rect x="90" y="76" width="50" height="82" fill="#93c5fd"/>'+waves(185,120)+'<path d="M400 195 L440 55 L480 195 M415 140 H465 M425 105 H455" fill="none" stroke="#475569" stroke-width="6"/>'+T(115,222,"手機")+T(440,222,"基地臺"));
+    case "remote": return svgWrap('<rect x="90" y="55" width="62" height="140" rx="16" fill="#14213d"/><circle cx="121" cy="88" r="13" fill="#dc2626"/>'+waves(185,90)+'<rect x="330" y="55" width="150" height="100" rx="10" fill="#0ea5e9"/><text x="405" y="118" font-size="30" text-anchor="middle">📺</text>'+T(121,222,"遙控器")+T(405,195,"電視"));
+    case "door-fridge": return svgWrap('<rect x="90" y="40" width="120" height="165" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/><line x1="90" y1="95" x2="210" y2="95" stroke="#64748b" stroke-width="3"/>'+T(150,228,"冰箱磁條")+'<rect x="320" y="40" width="120" height="165" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/><rect x="335" y="55" width="90" height="34" fill="#facc15"/>'+T(380,228,"電子門鎖"));
+    default: return svgWrap(magnet(170,70,190,"N","S")+coil(185,150,"電磁鐵",10,true));
+  }
+}
+
+/* ============ 共用工具 ============ */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function show(id){ ["homeView","hostView","studentView"].forEach(function(v){ $(v).classList.toggle("hidden",v!==id); }); window.scrollTo(0,0); }
+function setNet(text,state){ $("netText").textContent=text; $("netPill").className="pill"+(state?" "+state:""); }
+function banner(msg){ var b=$("cdnBanner"); if(msg){ b.textContent=msg; b.classList.add("show"); } else b.classList.remove("show"); }
+var soundOn=true, audioCtx=null;
+function beep(freq,dur,delay){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var t=audioCtx.currentTime+(delay||0), o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type="sine"; o.frequency.value=freq; g.gain.setValueAtTime(.18,t);
+    g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+dur);
+  }catch(e){}
+}
+function sndCorrect(){ beep(880,.16,0); beep(1320,.22,.13); }
+function sndWrong(){ beep(220,.25,0); beep(165,.3,.16); }
+function sndWin(){ [523,659,784,1047].forEach(function(f,i){ beep(f,.28,i*.16); }); }
+$("soundBtn").addEventListener("click",function(){
+  soundOn=!soundOn; this.textContent=soundOn?"🔊 音效開":"🔇 音效關"; if(soundOn) beep(880,.12,0);
+});
+
+var PEER_PREFIX="em-challenge-";
+var QUESTION_MS=15000, LOCK_MS=3000, REVEAL_MS=2800, QUESTIONS_PER_MATCH=8;
+var peerReady = typeof Peer!=="undefined";
+if(!peerReady){
+  banner("⚠️ 連線元件（PeerJS）載入失敗，無法開房間或加入比賽。請檢查網路連線後重新整理頁面；若在學校網路，請確認沒有擋住 unpkg.com。");
+  $("createBtn").disabled=true; $("joinBtn").disabled=true; setNet("連線元件載入失敗","bad");
+}
+
+/* ============ 老師端（裁判主機） ============ */
+var H={ peer:null, code:"", players:{}, phase:"idle", round:0, matches:[], byes:[], advancing:[], used:{}, championSeat:null, matchSeq:0 };
+function hostSend(p,msg){ if(p && p.conn && p.conn.open){ try{ p.conn.send(msg); }catch(e){} } }
+function hostBroadcast(msg){ Object.keys(H.players).forEach(function(s){ hostSend(H.players[s],msg); }); }
+function playerLabel(p){ return p ? (p.bot?p.name:("座號"+p.seat+" "+p.name)) : "—"; }
+
+function makeCode(){
+  var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789", c="";
+  for(var i=0;i<6;i++) c+=chars[Math.floor(Math.random()*chars.length)];
+  return c;
+}
+$("createBtn").addEventListener("click",function(){ if(peerReady) createRoom(0); });
+function createRoom(attempt){
+  banner(""); setNet("建立房間中…","");
+  H.code=makeCode();
+  var peer=new Peer(PEER_PREFIX+H.code.toLowerCase());
+  H.peer=peer;
+  peer.on("open",function(){
+    H.phase="lobby"; H.players={}; H.matches=[]; H.used={}; H.round=0; H.championSeat=null;
+    show("hostView"); $("lobbyArea").classList.remove("hidden"); $("boardArea").classList.add("hidden");
+    $("roomCodeText").textContent=H.code;
+    setNet("房間已開啟","ok"); renderPlayers(); makeQR();
+    var diag=QUESTIONS.filter(function(q){return q.t==="diagram";}).length;
+    $("bankInfo").textContent="題庫共 "+QUESTIONS.length+" 題（看圖題 "+diag+" 題），同一屆比賽盡量不重複出題。";
+  });
+  peer.on("connection",function(conn){ setupHostConn(conn); });
+  peer.on("error",function(err){
+    if(err.type==="unavailable-id" && attempt<5){ try{peer.destroy();}catch(e){} createRoom(attempt+1); return; }
+    if(err.type==="network"||err.type==="server-error"||err.type==="socket-error"){
+      banner("⚠️ 連不上 PeerJS 免費信令伺服器，請檢查老師電腦的網路後重新整理再開房間。");
+      setNet("信令連線失敗","bad");
+    }
+  });
+  peer.on("disconnected",function(){ setNet("信令中斷，嘗試重連…","bad"); try{peer.reconnect();}catch(e){} });
+}
+function makeQR(){
+  var box=$("qrBox"); box.innerHTML="";
+  var joinUrl=location.href.split("#")[0].split("?")[0]+"?room="+H.code;
+  if(typeof QRCode==="undefined"){
+    box.innerHTML='<span class="muted" style="font-weight:800;line-height:1.7">QR code 元件載入失敗<br>請學生輸入右邊的房間代碼加入</span>';
+    return;
+  }
+  new QRCode(box,{text:joinUrl,width:260,height:260,correctLevel:QRCode.CorrectLevel.M});
+}
+function setupHostConn(conn){
+  var seatKey=null;
+  conn.on("data",function(msg){
+    if(!msg||!msg.type) return;
+    if(msg.type==="join"){
+      var seat=parseInt(msg.seat,10), name=String(msg.name||"").trim().slice(0,12);
+      if(!seat||seat<1||seat>60||!name){ conn.send({type:"errorMsg",text:"座號或暱稱不正確，請重新填寫。"}); return; }
+      seatKey=String(seat);
+      var existing=H.players[seatKey];
+      if(!existing && H.phase!=="lobby"){
+        conn.send({type:"errorMsg",text:"比賽已經開始了，這個座號不在名單裡。請找老師確認座號。"}); return;
+      }
+      if(existing && existing.conn && existing.conn!==conn){ try{existing.conn.close();}catch(e){} }
+      var p=existing||{seat:seat,bot:false,alive:true,wins:0};
+      p.name=name; p.conn=conn; p.connected=true;
+      H.players[seatKey]=p;
+      hostSend(p,{type:"welcome",seat:seat,name:name,code:H.code});
+      syncPlayer(p); renderPlayers(); renderBoard();
+      beep(660,.1,0);
+    }else if(msg.type==="answer" && seatKey){
+      handleAnswer(seatKey,msg);
+    }
+  });
+  conn.on("close",function(){
+    if(seatKey && H.players[seatKey] && H.players[seatKey].conn===conn){
+      H.players[seatKey].connected=false; renderPlayers(); renderBoard();
+    }
+  });
+  conn.on("error",function(){});
+}
+function findMatchOf(seatKey){
+  for(var i=0;i<H.matches.length;i++){ var m=H.matches[i]; if(m.a===seatKey||m.b===seatKey) return m; }
+  return null;
+}
+function syncPlayer(p){
+  var key=String(p.seat);
+  if(H.phase==="lobby"){ hostSend(p,{type:"status",kind:"waiting",title:"已進入等待室",text:"座號 "+p.seat+" "+p.name+"，等老師開始比賽…",icon:"🪑"}); return; }
+  if(H.phase==="champion" && H.championSeat){
+    var champ=H.players[H.championSeat];
+    hostSend(p,{type:"champion",name:playerLabel(champ),isMe:H.championSeat===key}); return;
+  }
+  var m=findMatchOf(key);
+  if(m && !m.finished){ sendQuestionTo(m,key,true); return; }
+  if(H.byes.indexOf(key)>=0){ hostSend(p,{type:"status",kind:"bye",title:"本輪輪空晉級 🎉",text:"等其他同學打完，下一輪就輪到你。",icon:"🍀"}); return; }
+  if(m && m.finished && m.winner===key){ hostSend(p,{type:"status",kind:"waiting",title:"晉級成功！🎉",text:"等老師開始下一輪…",icon:"✅"}); return; }
+  if(!p.alive){ hostSend(p,{type:"status",kind:"eliminated",title:"本屆比賽結束",text:"你已被淘汰，幫晉級的同學加油，等冠軍出爐！",icon:"👏"}); return; }
+  hostSend(p,{type:"status",kind:"waiting",title:"等待下一輪",text:"等老師開始下一輪…",icon:"⏳"});
+}
+function renderPlayers(){
+  var list=Object.keys(H.players).map(function(k){return H.players[k];}).sort(function(a,b){return a.seat-b.seat;});
+  var ready=list.filter(function(p){return p.connected||p.bot;});
+  $("playerCount").textContent=ready.length+" 人";
+  $("playerList").innerHTML=list.length?list.map(function(p){
+    return '<span class="chip'+(p.bot?" bot":"")+((p.connected||p.bot)?"":" off")+'"><span class="seat">'+(p.bot?"🤖":p.seat)+'</span>'+esc(p.name)+((p.connected||p.bot)?"":"（斷線）")+'</span>';
+  }).join(""):'<span class="muted" style="font-weight:700">還沒有學生加入，投影 QR code 讓大家掃吧！</span>';
+  $("startBtn").disabled=ready.length<2||H.phase!=="lobby";
+  $("lobbyHint").textContent=ready.length<2?"學生掃 QR code 後會出現在這裡，至少 2 人才能開始。":"人到齊了嗎？按「開始比賽」就會自動一打一配對（"+ready.length+" 人）。";
+}
+$("addBotBtn").addEventListener("click",function(){
+  if(H.phase!=="lobby") return;
+  [[901,"電腦選手甲"],[902,"電腦選手乙"]].forEach(function(b){
+    if(!H.players[String(b[0])]) H.players[String(b[0])]={seat:b[0],name:b[1],bot:true,connected:true,alive:true,wins:0,conn:null};
+  });
+  renderPlayers();
+});
+$("removeBotBtn").addEventListener("click",function(){
+  if(H.phase!=="lobby") return;
+  delete H.players["901"]; delete H.players["902"]; renderPlayers();
+});
+$("closeRoomBtn").addEventListener("click",function(){
+  hostBroadcast({type:"status",kind:"closed",title:"房間已關閉",text:"老師關閉了房間。",icon:"🚪"});
+  cleanupHost(); show("homeView"); setNet("尚未連線","");
+});
+function cleanupHost(){
+  H.matches.forEach(clearMatchTimers);
+  if(H.peer){ try{H.peer.destroy();}catch(e){} H.peer=null; }
+  H.phase="idle"; H.players={}; H.matches=[];
+}
+$("startBtn").addEventListener("click",function(){
+  var seats=Object.keys(H.players).filter(function(k){ var p=H.players[k]; return p.connected||p.bot; });
+  if(seats.length<2) return;
+  seats.forEach(function(k){ H.players[k].alive=true; H.players[k].wins=0; });
+  H.used={}; H.round=0; H.championSeat=null;
+  $("lobbyArea").classList.add("hidden"); $("boardArea").classList.remove("hidden");
+  $("championCard").classList.add("hidden");
+  startRound(seats);
+});
+$("nextRoundBtn").addEventListener("click",function(){ startRound(H.advancing.slice()); });
+$("againBtn").addEventListener("click",function(){
+  var seats=Object.keys(H.players).filter(function(k){ var p=H.players[k]; return p.connected||p.bot; });
+  seats.forEach(function(k){ H.players[k].alive=true; H.players[k].wins=0; });
+  H.used={}; H.round=0; H.championSeat=null; $("championCard").classList.add("hidden");
+  startRound(seats);
+});
+$("backLobbyBtn").addEventListener("click",function(){
+  H.matches.forEach(clearMatchTimers); H.matches=[]; H.phase="lobby"; H.championSeat=null;
+  Object.keys(H.players).forEach(function(k){ H.players[k].alive=true; syncPlayer(H.players[k]); });
+  $("boardArea").classList.add("hidden"); $("lobbyArea").classList.remove("hidden");
+  renderPlayers();
+});
+function startRound(seats){
+  seats=shuffle(seats);
+  if(seats.length===1){ declareChampion(seats[0]); return; }
+  H.round++; H.phase="playing"; H.matches=[]; H.byes=[]; H.advancing=[];
+  if(seats.length%2===1){ H.byes.push(seats.pop()); }
+  for(var i=0;i<seats.length;i+=2){
+    H.matches.push({ id:++H.matchSeq, a:seats[i], b:seats[i+1], questions:pickQuestions(QUESTIONS_PER_MATCH),
+      idx:0, scores:{}, attempts:{}, lockedUntil:{}, finished:false, winner:null, revealing:false,
+      startedAt:0, timer:null, revealTimer:null, botTimers:[], sudden:false });
+    var m=H.matches[H.matches.length-1];
+    m.scores[m.a]=0; m.scores[m.b]=0;
+  }
+  $("nextRoundBtn").classList.add("hidden"); $("againBtn").classList.add("hidden");
+  H.byes.forEach(function(k){ syncPlayer(H.players[k]); });
+  Object.keys(H.players).forEach(function(k){ if(!H.players[k].alive) syncPlayer(H.players[k]); });
+  renderBoard();
+  H.matches.forEach(function(m){ setTimeout(function(){ startQuestion(m); },600); });
+}
+function pickQuestions(count){
+  function pool(diagram){
+    return QUESTIONS.filter(function(q){ return !H.used[q.id] && (diagram?q.t==="diagram":q.t!=="diagram"); });
+  }
+  var diagNeeded=Math.min(3,count), picked=[];
+  var d=shuffle(pool(true)), o=shuffle(pool(false));
+  if(d.length<diagNeeded||o.length<count-diagNeeded){ H.used={}; d=shuffle(pool(true)); o=shuffle(pool(false)); }
+  picked=picked.concat(d.slice(0,diagNeeded)).concat(o.slice(0,count-diagNeeded));
+  picked.forEach(function(q){ H.used[q.id]=true; });
+  return shuffle(picked).map(prepareQuestion);
+}
+function pickOneQuestion(){
+  var rest=QUESTIONS.filter(function(q){ return !H.used[q.id]; });
+  if(!rest.length){ H.used={}; rest=QUESTIONS.slice(); }
+  var q=shuffle(rest)[0]; H.used[q.id]=true;
+  return prepareQuestion(q);
+}
+function prepareQuestion(q){
+  var order=shuffle(q.o.map(function(_,i){return i;}));
+  return { id:q.id, t:q.t, p:q.p, d:q.d||"", e:q.e,
+    options:order.map(function(i){return q.o[i];}), answer:order.indexOf(q.a) };
+}
+function clearMatchTimers(m){
+  if(m.timer) clearTimeout(m.timer);
+  if(m.revealTimer) clearTimeout(m.revealTimer);
+  (m.botTimers||[]).forEach(clearTimeout); m.botTimers=[];
+}
+function startQuestion(m){
+  if(m.finished) return;
+  m.attempts={}; m.attempts[m.a]=0; m.attempts[m.b]=0;
+  m.lockedUntil={}; m.revealing=false; m.startedAt=Date.now();
+  sendQuestionTo(m,m.a,false); sendQuestionTo(m,m.b,false);
+  if(m.timer) clearTimeout(m.timer);
+  m.timer=setTimeout(function(){ endQuestion(m,null,"timeout"); },QUESTION_MS+400);
+  scheduleBots(m);
+  renderBoard();
+}
+function sendQuestionTo(m,seatKey,isSnapshot){
+  var p=H.players[seatKey]; if(!p||p.bot) return;
+  var q=m.questions[m.idx], opKey=seatKey===m.a?m.b:m.a, op=H.players[opKey];
+  var elapsed=m.startedAt?Date.now()-m.startedAt:0;
+  hostSend(p,{ type:"question", matchId:m.id, idx:m.idx, total:QUESTIONS_PER_MATCH, sudden:m.sudden,
+    round:H.round, prompt:q.p, options:q.options, diagram:q.d, qtype:q.t,
+    durationMs:Math.max(1500,QUESTION_MS-elapsed),
+    meName:playerLabel(p), opName:playerLabel(op),
+    meScore:m.scores[seatKey], opScore:m.scores[opKey],
+    lockMs:Math.max(0,(m.lockedUntil[seatKey]||0)-Date.now()),
+    attemptsLeft:2-(m.attempts[seatKey]||0), snapshot:!!isSnapshot });
+}
+function scheduleBots(m){
+  [m.a,m.b].forEach(function(k){
+    var p=H.players[k]; if(!p||!p.bot) return;
+    var delay=2000+Math.random()*3800;
+    m.botTimers.push(setTimeout(function(){ botAnswer(m,k); },delay));
+  });
+}
+function botAnswer(m,seatKey){
+  if(m.finished||m.revealing) return;
+  var q=m.questions[m.idx];
+  var choice=Math.random()<0.68?q.answer:shuffle(q.options.map(function(_,i){return i;}).filter(function(i){return i!==q.answer;}))[0];
+  var before=m.attempts[seatKey]||0;
+  handleAnswer(seatKey,{matchId:m.id,idx:m.idx,choice:choice});
+  if(!m.finished && !m.revealing && (m.attempts[seatKey]||0)>before && (m.attempts[seatKey]||0)<2){
+    m.botTimers.push(setTimeout(function(){ botAnswer(m,seatKey); },LOCK_MS+1200+Math.random()*2200));
+  }
+}
+function handleAnswer(seatKey,msg){
+  var m=findMatchOf(seatKey);
+  if(!m||m.finished||m.revealing||msg.matchId!==m.id||msg.idx!==m.idx) return;
+  if(Date.now()<(m.lockedUntil[seatKey]||0)) return;
+  if((m.attempts[seatKey]||0)>=2) return;
+  var q=m.questions[m.idx], p=H.players[seatKey], opKey=seatKey===m.a?m.b:m.a, op=H.players[opKey];
+  if(msg.choice===q.answer){
+    var remain=Math.max(0,QUESTION_MS-(Date.now()-m.startedAt));
+    var gained=100+Math.round(100*remain/QUESTION_MS);
+    m.scores[seatKey]+=gained;
+    endQuestion(m,seatKey,"correct",gained);
+  }else{
+    m.attempts[seatKey]=(m.attempts[seatKey]||0)+1;
+    m.scores[seatKey]=Math.max(0,m.scores[seatKey]-30);
+    m.lockedUntil[seatKey]=Date.now()+LOCK_MS;
+    hostSend(p,{type:"feedback",kind:"wrong",text:"答錯了！扣 30 分，鎖定 3 秒…",lockMs:LOCK_MS,
+      attemptsLeft:2-m.attempts[seatKey],meScore:m.scores[seatKey],opScore:m.scores[opKey]});
+    hostSend(op,{type:"opponentStatus",text:"對手答錯被鎖定，機會來了！",meScore:m.scores[opKey],opScore:m.scores[seatKey]});
+    if((m.attempts[m.a]||0)>=2&&(m.attempts[m.b]||0)>=2) endQuestion(m,null,"bothWrong");
+    renderBoard();
+  }
+}
+function endQuestion(m,gotBy,reason,gained){
+  if(m.finished||m.revealing) return;
+  m.revealing=true;
+  if(m.timer) clearTimeout(m.timer);
+  (m.botTimers||[]).forEach(clearTimeout); m.botTimers=[];
+  var q=m.questions[m.idx];
+  [m.a,m.b].forEach(function(k){
+    var opKey=k===m.a?m.b:m.a;
+    hostSend(H.players[k],{type:"reveal",idx:m.idx,answer:q.answer,explanation:q.e,
+      gotByMe:gotBy===k, gotByName:gotBy?playerLabel(H.players[gotBy]):null, reason:reason,
+      gained:gotBy===k?(gained||0):0, meScore:m.scores[k], opScore:m.scores[opKey]});
+  });
+  renderBoard();
+  m.revealTimer=setTimeout(function(){
+    if(m.finished) return;
+    if(m.idx<QUESTIONS_PER_MATCH-1){ m.idx++; startQuestion(m); }
+    else if(m.scores[m.a]===m.scores[m.b]){
+      m.sudden=true; m.questions.push(pickOneQuestion()); m.idx++; startQuestion(m);
+    }else finishMatch(m);
+  },REVEAL_MS);
+}
+function finishMatch(m){
+  m.finished=true; clearMatchTimers(m);
+  m.winner=m.scores[m.a]>m.scores[m.b]?m.a:m.b;
+  var loser=m.winner===m.a?m.b:m.a;
+  H.players[m.winner].wins++; H.players[loser].alive=false;
+  hostSend(H.players[m.winner],{type:"status",kind:"waiting",title:"你贏了，晉級！🎉",
+    text:"比數 "+m.scores[m.winner]+" : "+m.scores[loser]+"，等下一輪開始…",icon:"✅"});
+  hostSend(H.players[loser],{type:"status",kind:"eliminated",title:"這一場輸了",
+    text:"比數 "+m.scores[loser]+" : "+m.scores[m.winner]+"，幫晉級的同學加油，等冠軍出爐！",icon:"👏"});
+  renderBoard(); checkRoundDone();
+}
+function checkRoundDone(){
+  if(H.phase!=="playing") return;
+  if(!H.matches.every(function(m){return m.finished;})) return;
+  H.advancing=H.byes.concat(H.matches.map(function(m){return m.winner;}));
+  if(H.advancing.length===1){ declareChampion(H.advancing[0]); return; }
+  H.phase="roundDone";
+  $("nextRoundBtn").textContent="開始第 "+(H.round+1)+" 輪（剩 "+H.advancing.length+" 人）";
+  $("nextRoundBtn").classList.remove("hidden");
+  renderBoard();
+}
+function declareChampion(seatKey){
+  H.phase="champion"; H.championSeat=seatKey;
+  var champ=H.players[seatKey];
+  $("championName").textContent=playerLabel(champ)+" 是冠軍！";
+  $("championSub").textContent="共贏了 "+champ.wins+" 場，一路過關斬將 ⚡";
+  $("championCard").classList.remove("hidden");
+  $("nextRoundBtn").classList.add("hidden"); $("againBtn").classList.remove("hidden");
+  hostBroadcast({type:"champion",name:playerLabel(champ),wins:champ.wins});
+  Object.keys(H.players).forEach(function(k){
+    if(k!==seatKey) hostSend(H.players[k],{type:"champion",name:playerLabel(champ),wins:champ.wins,isMe:false});
+  });
+  hostSend(champ,{type:"champion",name:playerLabel(champ),wins:champ.wins,isMe:true});
+  sndWin(); renderBoard();
+}
+function renderBoard(){
+  if(H.phase==="idle"||H.phase==="lobby") return;
+  var aliveCount=Object.keys(H.players).filter(function(k){return H.players[k].alive;}).length;
+  $("roundTitle").textContent=H.phase==="champion"?"🏆 冠軍出爐！":("第 "+H.round+" 輪"+(H.matches.length===1?"（冠軍戰）":""));
+  var byeText=H.byes.length?("輪空晉級："+H.byes.map(function(k){return playerLabel(H.players[k]);}).join("、")+"。"):"";
+  $("roundHint").textContent=H.phase==="roundDone"?("本輪結束，剩 "+H.advancing.length+" 人。"+byeText):
+    H.phase==="champion"?"恭喜冠軍！可以按「再來一屆」用同一批學生重打。":
+    ("還在場上 "+aliveCount+" 人，各組同時答題中。"+byeText);
+  $("matchList").innerHTML=H.matches.map(function(m){
+    var a=H.players[m.a], b=H.players[m.b];
+    var pct=m.finished?100:Math.round((m.idx+(m.revealing?1:0))/QUESTIONS_PER_MATCH*100);
+    var state=m.finished?("🏅 "+playerLabel(H.players[m.winner])+" 晉級"):
+      m.sudden?"⚡ 同分加賽中":("第 "+Math.min(m.idx+1,QUESTIONS_PER_MATCH)+" / "+QUESTIONS_PER_MATCH+" 題");
+    return '<div class="matchcard'+(m.finished?" done":"")+'"><div class="vs">'+
+      '<div>'+esc(playerLabel(a))+((a.connected||a.bot)?"":" 📴")+'<div class="score">'+m.scores[m.a]+'</div></div>'+
+      '<div class="mid">VS<br>'+esc(state)+'</div>'+
+      '<div style="text-align:right">'+esc(playerLabel(b))+((b.connected||b.bot)?"":" 📴")+'<div class="score">'+m.scores[m.b]+'</div></div></div>'+
+      '<div class="progress"><i style="width:'+pct+'%"></i></div></div>';
+  }).join("");
+}
+
+/* ============ 學生端 ============ */
+var S={ peer:null, conn:null, code:"", seat:0, name:"", joined:false, leaving:false,
+  matchId:null, idx:-1, timerInt:null, lockInt:null, deadline:0, locked:false, answered:false, reconnectTimer:null, tries:0 };
+$("joinBtn").addEventListener("click",function(){
+  if(!peerReady) return;
+  var code=$("joinCode").value.trim().toUpperCase(), seat=parseInt($("joinSeat").value,10), name=$("joinName").value.trim();
+  if(code.length!==6){ banner("請輸入老師大屏上的 6 碼房間代碼。"); return; }
+  if(!seat||seat<1||seat>60){ banner("請填座號（1～60）。"); return; }
+  if(!name){ banner("請填暱稱。"); return; }
+  banner(""); S.code=code; S.seat=seat; S.name=name; S.leaving=false; S.joined=false; S.tries=0;
+  show("studentView"); stuWaiting("📡","連線中…","正在連到老師的房間 "+code+"，請稍等。",false);
+  connectStudent();
+});
+function connectStudent(){
+  cleanupStudentPeer();
+  setNet("連線中…","");
+  var peer=new Peer();
+  S.peer=peer;
+  peer.on("open",function(){
+    var conn=peer.connect(PEER_PREFIX+S.code.toLowerCase(),{reliable:true});
+    S.conn=conn;
+    conn.on("open",function(){ conn.send({type:"join",seat:S.seat,name:S.name}); });
+    conn.on("data",handleStudentMsg);
+    conn.on("close",function(){ studentDisconnected(); });
+    conn.on("error",function(){ studentDisconnected(); });
+  });
+  peer.on("error",function(err){
+    if(err.type==="peer-unavailable"){
+      setNet("找不到房間","bad");
+      stuWaiting("🔍","找不到這個房間","代碼 "+S.code+" 沒有老師開房間，請確認代碼，或請老師先建立房間再掃 QR code。",true);
+    }else if(err.type==="network"||err.type==="server-error"||err.type==="socket-error"){
+      setNet("信令連線失敗","bad");
+      stuWaiting("📴","連不上信令伺服器","請檢查平板網路，確認能連外網後按「重新連線」。",true);
+    }
+  });
+  peer.on("disconnected",function(){ try{peer.reconnect();}catch(e){} });
+}
+function cleanupStudentPeer(){
+  if(S.conn){ try{S.conn.close();}catch(e){} S.conn=null; }
+  if(S.peer){ try{S.peer.destroy();}catch(e){} S.peer=null; }
+}
+function studentDisconnected(){
+  if(S.leaving) return;
+  setNet("已斷線","bad");
+  if(S.joined){
+    stuWaiting("📴","斷線了，自動重連中…","不用重新掃碼，系統會用座號 "+S.seat+" 回到原本的比賽。",true);
+    clearTimeout(S.reconnectTimer);
+    S.reconnectTimer=setTimeout(function(){ if(!S.leaving) connectStudent(); },3000);
+  }
+}
+$("rejoinBtn").addEventListener("click",function(){ S.tries=0; stuWaiting("📡","重新連線中…","正在連到老師的房間 "+S.code+"。",false); connectStudent(); });
+function leaveStudent(){
+  S.leaving=true; S.joined=false; clearTimeout(S.reconnectTimer);
+  stopStuTimers(); cleanupStudentPeer(); show("homeView"); setNet("尚未連線","");
+}
+$("leaveBtn").addEventListener("click",leaveStudent);
+$("stuLeaveBtn").addEventListener("click",leaveStudent);
+function stuWaiting(icon,title,text,showRejoin){
+  $("stuMatch").classList.add("hidden"); $("stuChampion").classList.add("hidden");
+  $("stuWaiting").classList.remove("hidden");
+  $("waitIcon").textContent=icon; $("waitTitle").textContent=title; $("waitText").textContent=text;
+  $("rejoinBtn").classList.toggle("hidden",!showRejoin);
+}
+function stopStuTimers(){ if(S.timerInt) clearInterval(S.timerInt); if(S.lockInt) clearInterval(S.lockInt); S.timerInt=S.lockInt=null; }
+function setScores(me,op){ if(typeof me==="number") $("meScore").textContent=me; if(typeof op==="number") $("opScore").textContent=op; }
+function handleStudentMsg(msg){
+  if(!msg||!msg.type) return;
+  if(msg.type==="welcome"){ S.joined=true; S.tries=0; setNet("已加入房間 "+msg.code,"ok"); beep(784,.12,0); return; }
+  if(msg.type==="errorMsg"){ stuWaiting("⚠️","無法加入",msg.text,true); return; }
+  if(msg.type==="status"){
+    stopStuTimers();
+    stuWaiting(msg.icon||"⏳",msg.title,msg.text,msg.kind==="closed");
+    if(msg.kind==="waiting"&&/晉級|贏/.test(msg.title)) sndCorrect();
+    return;
+  }
+  if(msg.type==="champion"){
+    stopStuTimers();
+    $("stuWaiting").classList.add("hidden"); $("stuMatch").classList.add("hidden");
+    $("stuChampion").classList.remove("hidden");
+    $("stuChampionName").textContent=msg.isMe?"你就是冠軍！🎉":(msg.name+" 是冠軍！");
+    $("stuChampionSub").textContent=msg.isMe?"一路過關斬將，太厲害了 ⚡":"幫冠軍拍拍手 👏";
+    if(msg.isMe) sndWin(); else beep(659,.2,0);
+    return;
+  }
+  if(msg.type==="question"){ renderStudentQuestion(msg); return; }
+  if(msg.type==="feedback"&&msg.kind==="wrong"){
+    setScores(msg.meScore,msg.opScore); sndWrong();
+    showFeedback("bad","❌ "+msg.text+(msg.attemptsLeft>0?"（還可再答 "+msg.attemptsLeft+" 次）":"（這題機會用完了，等下一題）"));
+    startLockCountdown(msg.lockMs,msg.attemptsLeft);
+    return;
+  }
+  if(msg.type==="opponentStatus"){ setScores(msg.meScore,msg.opScore); $("opStatus").textContent=msg.text; return; }
+  if(msg.type==="reveal"){
+    stopStuTimers(); setScores(msg.meScore,msg.opScore);
+    var opts=$("optionBox").children;
+    for(var i=0;i<opts.length;i++){ opts[i].disabled=true; if(i===msg.answer) opts[i].classList.add("correct"); }
+    $("timerFill").style.width="0%"; $("qTimerText").textContent="";
+    if(msg.gotByMe){ showFeedback("good","✅ 答對了！+"+msg.gained+" 分。"+msg.explanation); sndCorrect(); $("meStatus").textContent="搶答成功！"; }
+    else if(msg.gotByName){ showFeedback("info","⏩ "+msg.gotByName+" 先答對了。"+msg.explanation); $("opStatus").textContent="對手搶答成功"; }
+    else if(msg.reason==="timeout"){ showFeedback("info","⏰ 時間到！"+msg.explanation); }
+    else { showFeedback("info","這題兩人都沒答對。"+msg.explanation); }
+    return;
+  }
+}
+function renderStudentQuestion(msg){
+  stopStuTimers();
+  S.matchId=msg.matchId; S.idx=msg.idx; S.answered=false; S.locked=false;
+  $("stuWaiting").classList.add("hidden"); $("stuChampion").classList.add("hidden");
+  $("stuMatch").classList.remove("hidden");
+  $("meName").textContent=msg.meName; $("opName").textContent=msg.opName;
+  setScores(msg.meScore,msg.opScore);
+  $("meStatus").textContent=""; $("opStatus").textContent="";
+  $("roundLabel").textContent="第 "+msg.round+" 輪";
+  $("qCount").textContent=msg.sudden?"⚡ 同分加賽題":("第 "+(msg.idx+1)+" / "+msg.total+" 題");
+  $("qType").textContent=msg.qtype==="diagram"?"🖼️ 看圖題":msg.qtype==="truefalse"?"⭕ 是非題":"✏️ 選擇題";
+  var dbox=$("diagramBox");
+  if(msg.diagram){ dbox.innerHTML=diagramSVG(msg.diagram); dbox.classList.remove("hidden"); }
+  else { dbox.innerHTML=""; dbox.classList.add("hidden"); }
+  $("promptText").textContent=msg.prompt;
+  hideFeedback();
+  var box=$("optionBox"); box.innerHTML="";
+  msg.options.forEach(function(opt,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="opt"; b.textContent=opt;
+    b.addEventListener("click",function(){ answerStudent(i,b); });
+    box.appendChild(b);
+  });
+  if(msg.attemptsLeft<=0){ disableOptions(true); showFeedback("info","這題你的機會用完了，等對手作答或時間到…"); }
+  else if(msg.lockMs>0){ startLockCountdown(msg.lockMs,msg.attemptsLeft); }
+  S.deadline=Date.now()+msg.durationMs;
+  tickTimer();
+  S.timerInt=setInterval(tickTimer,100);
+}
+function tickTimer(){
+  var remain=Math.max(0,S.deadline-Date.now());
+  var pct=Math.min(100,remain/QUESTION_MS*100);
+  var fill=$("timerFill"); fill.style.width=pct+"%";
+  fill.className=remain<4000?"low":"";
+  $("qTimerText").textContent="⏱️ "+Math.ceil(remain/1000)+" 秒";
+  if(remain<=0&&S.timerInt){ clearInterval(S.timerInt); S.timerInt=null; }
+}
+function disableOptions(dis){
+  var opts=$("optionBox").children;
+  for(var i=0;i<opts.length;i++) opts[i].disabled=dis;
+}
+function answerStudent(choice,btn){
+  if(S.locked||S.answered) return;
+  if(!S.conn||!S.conn.open){ studentDisconnected(); return; }
+  btn.classList.add("picked");
+  S.conn.send({type:"answer",matchId:S.matchId,idx:S.idx,choice:choice});
+}
+function startLockCountdown(lockMs,attemptsLeft){
+  S.locked=true; disableOptions(true);
+  var until=Date.now()+lockMs;
+  if(S.lockInt) clearInterval(S.lockInt);
+  function tick(){
+    var remain=Math.max(0,until-Date.now());
+    $("meStatus").textContent=remain>0?("🔒 鎖定 "+Math.ceil(remain/1000)+" 秒"):"";
+    if(remain<=0){
+      clearInterval(S.lockInt); S.lockInt=null; S.locked=false;
+      if(attemptsLeft>0){ disableOptions(false); clearPicked(); }
+    }
+  }
+  tick(); S.lockInt=setInterval(tick,150);
+}
+function clearPicked(){
+  var opts=$("optionBox").children;
+  for(var i=0;i<opts.length;i++) opts[i].classList.remove("picked","wrong");
+}
+function showFeedback(kind,text){
+  var f=$("feedbackBox"); f.className="feedback show "+kind; f.textContent=text;
+}
+function hideFeedback(){ $("feedbackBox").className="feedback"; $("feedbackBox").textContent=""; }
+
+/* ============ 初始化：掃 QR code 進來自動帶入房間代碼 ============ */
+(function init(){
+  var params=new URLSearchParams(location.search);
+  var room=(params.get("room")||"").trim().toUpperCase();
+  if(room){
+    $("joinCode").value=room;
+    banner("");
+    var lead=document.querySelector(".lead");
+    if(lead) lead.textContent="你掃到房間 "+room+" 了！在下面填座號和暱稱，按「加入比賽」就能進等待室。";
+    setTimeout(function(){ $("joinSeat").focus(); },300);
+  }
+})();
+</script>
+</body>
+</html>
